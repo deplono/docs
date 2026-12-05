@@ -33,6 +33,27 @@ const typeOverrides = {
   'from-snapshot': 'string',
 };
 
+// One-line summaries for commands whose CLI help names internals customers don't need.
+const summaries = {
+  'deplono ssh': 'Open a shell in a VM with your own ssh client (needs a registered key: see `deplono keys add`). `--config` prints an ssh_config block so plain ssh, scp, rsync and editors work too',
+  'deplono update': 'Update deplono to the latest release',
+  'deplono login': 'Sign in through the dashboard and save a CLI session. `--with-token` reads a token from stdin instead, for CI and agents',
+  'deplono logout': 'Sign this CLI session out. `--all` also signs out every other web and CLI session of yours',
+};
+
+// Flags meant for deplono's own development, left out of the docs.
+const hiddenFlags = new Set(['ssh-host']);
+
+const shortCache = new Map();
+// A command's one-line summary is how its parent lists it under Available Commands.
+function shortOf(path) {
+  const parent = path.slice(0, -1);
+  const key = parent.join(' ');
+  if (!shortCache.has(key)) shortCache.set(key, sections(help(parent)).commands);
+  const line = shortCache.get(key).find((l) => l.trim().split(/\s+/)[0] === path[path.length - 1]);
+  return line ? line.trim().replace(/^\S+\s+/, '') : '';
+}
+
 function help(path) {
   return execFileSync(bin, [...path, '--help'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
 }
@@ -86,7 +107,7 @@ function parseFlags(lines) {
     }
     const [, short, name, varname = ''] = m;
     const desc = cut < 0 ? '' : t.slice(cut).trim();
-    if (name === 'help') continue;
+    if (name === 'help' || hiddenFlags.has(name)) continue;
     let type = varname;
     let text = desc;
     if (varname.includes(' ') || typeOverrides[name]) {
@@ -137,10 +158,8 @@ function commandSection(path, depth) {
     .map((l) => l.trim().split(/\s+/)[0])
     .filter((c) => c && c !== 'help' && !(path[0] === 'completion'));
   const parts = [`${'#'.repeat(depth)} ${name}`, ''];
-  if (s.long.length) {
-    const paras = dedent(s.long).join('\n').split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim());
-    parts.push(...paras.map((p) => prose(p) + '\n'));
-  }
+  const summary = summaries[name] ?? shortOf(path);
+  if (summary) parts.push(prose(summary.charAt(0).toUpperCase() + summary.slice(1)) + '.', '');
   if (s.usage.length) parts.push('```sh', ...dedent(s.usage), '```', '');
   if (s.aliases.length) {
     const aliases = s.aliases.join(' ').split(',').map((a) => a.trim()).filter(Boolean).slice(1);

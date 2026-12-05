@@ -3,8 +3,7 @@ title: Templates
 description: The curated images VMs start from, and building your own.
 ---
 
-A template is the image a VM boots from, plus its default size. Every template is booted once and
-snapshotted while warm, so a new VM resumes from that snapshot instead of booting.
+A template is the image a VM starts from, plus its default size.
 
 ```sh
 deplono templates list
@@ -14,7 +13,7 @@ deplono templates list
 
 | Template | What's in it |
 | --- | --- |
-| `base` (alias `ubuntu`) | Ubuntu 24.04 with OpenSSH server, curl, git, sudo, procps, iproute2. |
+| `base` (alias `ubuntu`) | Ubuntu 24.04 with SSH, curl and git. |
 | `claude-code` | The dev layer plus Claude Code (pinned). |
 | `codex` | The dev layer plus the OpenAI Codex CLI (pinned). |
 | `opencode` | The dev layer plus opencode (pinned). |
@@ -41,5 +40,5 @@ deplono vm create --template my-python
 - The image must be public, on a registry reachable from the internet, and have a `linux/amd64`
   variant.
 - Your plan limits its size (layers, compressed bytes).
-- deplono adds its own init to the image. Exec, file copy and the browser terminal work in any
-  image. `deplono ssh` needs an SSH server in the image (the curated templates have one).
+- Exec, file copy and the browser terminal work in any image. `deplono ssh` needs an SSH server
+  in the image (the curated templates have one).

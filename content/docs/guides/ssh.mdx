@@ -1,6 +1,6 @@
 ---
 title: SSH, scp and editors
-description: Shells, file sync and remote editing over deplono's SSH jump host.
+description: Shells, file sync and remote editing over SSH.
 ---
 
 ```sh
@@ -9,9 +9,7 @@ deplono ssh sandbox              # interactive shell as root
 deplono ssh sandbox -- -L 3000:localhost:3000   # extra ssh arguments after --
 ```
 
-`deplono ssh` runs your own `ssh` client: `ssh -J <vm>.<org>@<ssh host> root@<vm>.<org>.deplono`.
-Your client logs in to the VM's own sshd with your key and checks the VM's host certificate. The
-jump host only relays bytes. A sleeping VM wakes when you connect.
+`deplono ssh` runs your own `ssh` client with your own key. A sleeping VM wakes when you connect.
 
 Before connecting, `deplono ssh` checks that one of your local public keys (`~/.ssh/*.pub`, `-i`,
 ssh-agent) is registered. That way you get the fix instead of `Permission denied (publickey)`.
@@ -34,9 +32,3 @@ rsync -az ./src/ sandbox.acme.deplono:/root/src/
 ```
 
 In VS Code (Remote-SSH) or JetBrains Gateway, connect to `sandbox.acme.deplono`.
-
-## Host keys
-
-`deplono login` adds one `@cert-authority` line for deplono's SSH host CA to `~/.ssh/known_hosts`.
-Every VM presents a host certificate signed by it, so you never see a host key prompt, including for
-forks and new VMs.

@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono org
 
-Your organisations: switch between them, see members, invite people
+Your organisations: switch between them, see members, invite people.
 
 ```sh
 deplono org [flags]
@@ -20,7 +20,7 @@ Aliases: `orgs`
 
 ### deplono org invite
 
-An argument with an @ is an email address; anything else is a GitHub username. The invitee accepts in the dashboard after signing in with that GitHub account or email address.
+Invite someone to the selected organisation (admins and owners).
 
 ```sh
 deplono org invite <github-username|email> [flags]
@@ -37,7 +37,7 @@ deplono org invite ana@example.com --role viewer
 
 ### deplono org invites
 
-Pending invites of the selected organisation
+Pending invites of the selected organisation.
 
 ```sh
 deplono org invites [flags]
@@ -49,7 +49,7 @@ deplono org invites [flags]
 
 ### deplono org list
 
-Every organisation you belong to; * marks the one commands act on
+Every organisation you belong to; * marks the one commands act on.
 
 ```sh
 deplono org list [flags]
@@ -59,7 +59,7 @@ Aliases: `ls`
 
 ### deplono org members
 
-The members of the selected organisation and their roles
+The members of the selected organisation and their roles.
 
 ```sh
 deplono org members [flags]
@@ -67,7 +67,7 @@ deplono org members [flags]
 
 ### deplono org use
 
-Make another organisation the default for every command (no new login)
+Make another organisation the default for every command (no new login).
 
 ```sh
 deplono org use <slug> [flags]

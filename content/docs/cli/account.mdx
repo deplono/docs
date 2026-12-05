@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono login
 
-Prints a code and a URL (and opens it when there is a browser); sign in there by any method, approve the code, and the CLI saves the session token it is given. With --with-token the token is read from stdin instead (for CI and agents). Also adds the platform's SSH host CA to ~/.ssh/known_hosts (one `@cert-authority` line, added once; no other line is changed), so `deplono ssh` trusts every node without a host key warning. At a terminal, if none of your SSH keys is registered yet, it offers to register one of ~/.ssh/*.pub, or to create one with ssh-keygen (--no-ssh-key: don't ask).
+Sign in through the dashboard and save a CLI session. `--with-token` reads a token from stdin instead, for CI and agents.
 
 ```sh
 deplono login [flags]
@@ -18,12 +18,11 @@ deplono login [flags]
 | Flag | Value | Description |
 | --- | --- | --- |
 | `--no-ssh-key` |  | Do not offer to register or create an SSH key |
-| `--ssh-host` | `string` | Save the SSH jump host as host[:port] (e.g. a dev edge on :2222; "" clears it) |
 | `--with-token` |  | Read an API token from stdin instead of signing in in the browser |
 
 ## deplono logout
 
-Revokes the saved session on the server first (--all: every web and CLI session of yours; API tokens stay until you revoke them in the dashboard), then deletes the local token. If the server cannot be reached the local token is still deleted, and the command fails so you know the session was not revoked.
+Sign this CLI session out. `--all` also signs out every other web and CLI session of yours.
 
 ```sh
 deplono logout [flags]
@@ -35,7 +34,7 @@ deplono logout [flags]
 
 ## deplono whoami
 
-Who you are signed in as, how, and your role in the selected organisation
+Who you are signed in as, how, and your role in the selected organisation.
 
 ```sh
 deplono whoami [flags]

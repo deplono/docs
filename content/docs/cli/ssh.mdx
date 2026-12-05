@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono ssh
 
-Runs `ssh -J <vm>.<org>@<ssh host> root@<vm>.<org>.deplono`: your own ssh client logs into the VM's sshd with your key and checks the VM's host certificate; the jump host only relays bytes. Before that it checks that one of your public keys (~/.ssh/*.pub, ssh-agent) is registered. The jump host is the API's, or host[:port] from $DEPLONO_SSH_HOST or `deplono login --ssh-host`. `deplono ssh --config` prints an ssh_config block (append it to ~/.ssh/config) so that plain `ssh <vm>.<org>.deplono`, scp, rsync and editors' remote modes work too.
+Open a shell in a VM with your own ssh client (needs a registered key: see `deplono keys add`). `--config` prints an ssh_config block so plain ssh, scp, rsync and editors work too.
 
 ```sh
 deplono ssh <vm> [-- ssh-args...] [flags]
@@ -23,7 +23,7 @@ deplono ssh <vm> [-- ssh-args...] [flags]
 
 ## deplono keys
 
-Manage the SSH public keys that may open shells in your VMs
+Manage the SSH public keys that may open shells in your VMs.
 
 ```sh
 deplono keys [flags]
@@ -32,7 +32,7 @@ deplono keys [command]
 
 ### deplono keys add
 
-Register public keys (default: every ~/.ssh/*.pub)
+Register public keys (default: every ~/.ssh/*.pub).
 
 ```sh
 deplono keys add [public-key-file...] [flags]
@@ -44,7 +44,7 @@ deplono keys add [public-key-file...] [flags]
 
 ### deplono keys list
 
-List registered SSH keys
+List registered SSH keys.
 
 ```sh
 deplono keys list [flags]
@@ -54,7 +54,7 @@ Aliases: `ls`
 
 ### deplono keys rm
 
-Remove an SSH key (by id, name or fingerprint)
+Remove an SSH key (by id, name or fingerprint).
 
 ```sh
 deplono keys rm <key> [flags]

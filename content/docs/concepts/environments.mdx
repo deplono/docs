@@ -4,7 +4,7 @@ description: Saved variables and credential files that VMs link.
 ---
 
 An environment is a named set of variables (e.g. `ANTHROPIC_API_KEY`) and small files (e.g.
-`~/.codex/auth.json`). You save it once and link it into any VM. Values are stored encrypted and
+`~/.codex/auth.json`). You save it once and link it into any VM. Values are
 never printed, except by `deplono env reveal --yes`, which needs a login session and is audited.
 
 ```sh
@@ -20,8 +20,7 @@ deplono vm env sandbox claude gh                               # replace a VM's 
   VM's own variables (`vm create -e KEY=VALUE`) win over all of them.
 - Changing a running VM's links applies at once. New execs and SSH sessions see the new variables,
   and files are rewritten in place.
-- Files are at most 64 KiB, with a mode of at most `0644` (default `0600`). Their path is under
-  `~` (`/root` or `/home/<user>`).
+- Files are at most 64 KiB and live under `~` in the VM.
 - If a regular file already sits at an environment file's path in the VM, the VM keeps its file.
   The API reports the skipped paths in the VM's `env_files_skipped`.
 

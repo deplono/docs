@@ -38,11 +38,9 @@ and revealing environment values.
 | --- | --- |
 | API URL | `--api-url`, `$DEPLONO_API_URL`, the URL saved by `login`, `https://api.deplono.com` |
 | Token | `$DEPLONO_TOKEN`, the saved token |
-| SSH jump host | `$DEPLONO_SSH_HOST`, `login --ssh-host`, the API's |
 | Organisation | `--org`, `deplono org use` |
 
-The CLI keeps its files in `$XDG_CONFIG_HOME/deplono` (default `~/.config/deplono`): `token` and
-`config.json`, mode `0600`. It sends a token only over HTTPS or to loopback.
+The CLI keeps its login in `~/.config/deplono`.
 
 ## JSON and exit codes
 

@@ -96,7 +96,7 @@ VMs are referred to by name or id everywhere.
 - **Output is bounded.** `exec_command` and `read_file` cap what they return and say when they
   truncated. A non-zero exit code is a normal result, not an error. For long output, redirect to a
   file and page through it with `read_file`.
-- **No secret ever comes back.** `env` values passed to `create_vm` are stored encrypted and never
+- **No secret ever comes back.** `env` values passed to `create_vm` are never
   echoed. There is no tool to reveal environment values.
 - `exec_command`, `read_file` and `write_file` need a running VM. Call `start_vm` first if it's
   sleeping or stopped.

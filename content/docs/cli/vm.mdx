@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono vm
 
-Create and manage VMs
+Create and manage VMs.
 
 ```sh
 deplono vm [flags]
@@ -18,7 +18,7 @@ deplono vm [command]
 
 ### deplono vm create
 
-Create a VM from a template or a snapshot
+Create a VM from a template or a snapshot.
 
 ```sh
 deplono vm create [flags]
@@ -51,9 +51,7 @@ deplono vm create --from-snapshot <snapshot> --name copy   # snapshot by name or
 
 ### deplono vm delete
 
-Delete a VM and its disk. This cannot be undone.
-
-The VM's snapshots are kept by default: they stay listed and forkable, and are billed as snapshot storage until you delete them (`deplono snapshot rm`). --keep-snapshots=false deletes them with the VM. Without the flag, deplono asks when someone is at the terminal and the VM has snapshots, and otherwise keeps them.
+Delete a VM and its disk (cannot be undone); its snapshots are kept unless you say otherwise.
 
 ```sh
 deplono vm delete <vm> [flags]
@@ -72,7 +70,7 @@ deplono vm rm sandbox --keep-snapshots=false
 
 ### deplono vm env
 
-With only the VM, shows its links. With environments, replaces the links with exactly those, in that order; a running VM gets the change at once (new execs and SSH sessions see it; files are rewritten in place). --clear unlinks every environment.
+Show or replace the environments a VM links, in order (later wins).
 
 ```sh
 deplono vm env <vm> [<env>...] [flags]
@@ -90,7 +88,7 @@ deplono vm env sandbox --clear
 
 ### deplono vm fork
 
-Snapshot a VM and create a new VM from the snapshot
+Snapshot a VM and create a new VM from the snapshot.
 
 ```sh
 deplono vm fork <vm> [flags]
@@ -113,7 +111,7 @@ deplono vm fork <vm> [flags]
 
 ### deplono vm get
 
-Show one VM (by name or id)
+Show one VM (by name or id).
 
 ```sh
 deplono vm get <vm> [flags]
@@ -121,7 +119,7 @@ deplono vm get <vm> [flags]
 
 ### deplono vm list
 
-List your VMs
+List your VMs.
 
 ```sh
 deplono vm list [flags]
@@ -131,7 +129,7 @@ Aliases: `ls`
 
 ### deplono vm snapshot
 
-Snapshot a running VM; create new VMs from the snapshot (billed as storage until deleted)
+Snapshot a running VM; create new VMs from the snapshot (billed as storage until deleted).
 
 ```sh
 deplono vm snapshot <vm> [flags]
@@ -148,7 +146,7 @@ deplono vm create --from-snapshot before-upgrade --name copy
 
 ### deplono vm start
 
-Start a stopped or sleeping VM
+Start a stopped or sleeping VM.
 
 ```sh
 deplono vm start <vm> [flags]
@@ -161,7 +159,7 @@ deplono vm start <vm> [flags]
 
 ### deplono vm stop
 
-Stop a running VM (its disk is kept)
+Stop a running VM (its disk is kept).
 
 ```sh
 deplono vm stop <vm> [flags]

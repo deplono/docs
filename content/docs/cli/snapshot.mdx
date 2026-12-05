@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono snapshot
 
-Snapshots are persistent, forkable copies of a VM's memory and disk. Take one with `deplono vm snapshot <vm>`, create VMs from it with `deplono vm create --from-snapshot <snapshot>`. A snapshot outlives its VM unless deleted, and is billed as snapshot storage until then. Commands take a snapshot's name or id; names need not be unique, ids are.
+List, rename and delete snapshots (kept snapshots are billed as storage).
 
 ```sh
 deplono snapshot [flags]
@@ -20,7 +20,7 @@ Aliases: `snapshots`
 
 ### deplono snapshot get
 
-Show one snapshot (by name or id)
+Show one snapshot (by name or id).
 
 ```sh
 deplono snapshot get <snapshot> [flags]
@@ -28,7 +28,7 @@ deplono snapshot get <snapshot> [flags]
 
 ### deplono snapshot list
 
-List your snapshots, newest first, with what each costs a month
+List your snapshots, newest first, with what each costs a month.
 
 ```sh
 deplono snapshot list [flags]
@@ -47,7 +47,7 @@ deplono snapshot list --vm sandbox
 
 ### deplono snapshot rename
 
-Rename a snapshot
+Rename a snapshot.
 
 ```sh
 deplono snapshot rename <snapshot> <new-name> [flags]
@@ -59,7 +59,7 @@ deplono snapshot rename sandbox-20261122-101500 before-upgrade
 
 ### deplono snapshot rm
 
-Delete a snapshot for good; its storage billing stops (VMs created from it keep running)
+Delete a snapshot for good; its storage billing stops (VMs created from it keep running).
 
 ```sh
 deplono snapshot rm <snapshot> [flags]

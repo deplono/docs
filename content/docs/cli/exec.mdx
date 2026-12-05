@@ -9,7 +9,7 @@ Every command also takes the [global flags](/cli#global-flags).
 
 ## deplono exec
 
-Everything after the VM name is the command, so put deplono's flags before the VM name. Standard input is not forwarded unless you pass -i. If deplono itself fails the exit code is 125.
+Run a command in a VM, streaming its output; exits with the command's exit code.
 
 ```sh
 deplono exec <vm> [--] <command> [args...] [flags]
@@ -30,7 +30,7 @@ deplono exec -i sandbox -- sh -c 'cat > /tmp/in' < local.txt
 
 ## deplono cp
 
-Copy one file into or out of a VM (vm:/path is a path inside the VM)
+Copy one file into or out of a VM (vm:/path is a path inside the VM).
 
 ```sh
 deplono cp <src> <dst> [flags]

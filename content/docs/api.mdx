@@ -1,11 +1,10 @@
 ---
 title: API
-description: The ConnectRPC API behind the CLI, MCP server and dashboard.
+description: The HTTP API behind the CLI, MCP server and dashboard.
 ---
 
-The CLI, the MCP server and the dashboard all use one public API, served with
-[Connect](https://connectrpc.com). Every method is an HTTP `POST` with a JSON (or protobuf) body, so
-`curl` works for everything except streaming calls.
+The CLI, the MCP server and the dashboard all use one public API. Every method is an HTTP `POST`
+with a JSON body, so `curl` works for everything except streaming calls.
 
 | | |
 | --- | --- |
@@ -13,7 +12,7 @@ The CLI, the MCP server and the dashboard all use one public API, served with
 | Method URL | `https://api.deplono.com/platform.v1.<Service>/<Method>` |
 | Auth | `Authorization: Bearer <token>`: an [API token](/guides/automation#create-an-api-token) or your CLI session token |
 | Organisation | API tokens act on their own organisation. With a login session, send `Deplono-Org: <org id>` to pick one. |
-| Errors | Connect errors: HTTP status plus `{"code": "not_found", "message": "…"}` |
+| Errors | HTTP status plus `{"code": "not_found", "message": "…"}` |
 
 ## Examples
 
@@ -60,7 +59,7 @@ instead of doing the work twice.
 
 - **`CreateVM`**: `template_id` or `snapshot_id`; `ram_mb`, `vcpus`, `disk_gb` (0 = template
   default, capped by plan); `sleep` (`{"mode":"AUTO_SLEEP","idle_seconds":300}` or `ALWAYS_ON`);
-  `env` (map, stored encrypted); `environment_ids` (in order); `ports`; `ttl_seconds` (0 =
+  `env` (map); `environment_ids` (in order); `ports`; `ttl_seconds` (0 =
   persistent).
 - **`VM`**: `state` (`CREATING`, `STARTING`, `RUNNING`, `SLEEPING`, `STOPPED`, `FAILED`),
   `status_detail`, `failure_reason`, `ports[].url`, `ssh_target`, `ssh_host`. VM messages never
@@ -72,8 +71,7 @@ instead of doing the work twice.
 
 `Exec` is a bidirectional stream. The first message is `ExecStart` (`vm_id`, `argv`, `cwd`, `env`,
 `pty`, `timeout_seconds`), followed by stdin, resize or signal messages. The server streams `stdout`,
-`stderr` and finally `exit_code`. `ReadFile` and `WriteFile` stream file chunks. These need a Connect
-client. From scripts, `deplono exec` and `deplono cp` (with `--json`) wrap them for you.
+`stderr` and finally `exit_code`. `ReadFile` and `WriteFile` stream file chunks. From scripts, `deplono exec` and `deplono cp` (with `--json`) wrap them for you.
 
 The VM must be `RUNNING`. Exec doesn't wake a sleeping VM, so call `StartVM` first.
 

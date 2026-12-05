@@ -12,18 +12,9 @@ description: Install the CLI, sign in, create a VM and use it.
 curl -fsSL https://deplono.com/install.sh | sh
 ```
 
-The script downloads the release for your OS and CPU (Linux, macOS or Windows; amd64 or arm64) from
-[github.com/deplono/cli/releases](https://github.com/deplono/cli/releases). It checks the archive's
-SHA-256 against the release's `checksums.txt` before installing anything. Then it installs `deplono`
-into `~/.local/bin`, or into `/usr/local/bin` when that is writable and `~/.local/bin` is not on your
-`PATH`. It never runs `sudo`.
-
-| Variable | Effect |
-| --- | --- |
-| `DEPLONO_VERSION` | Install this release, e.g. `v1.4.0` (default: the latest). |
-| `DEPLONO_INSTALL_DIR` | Install into this directory instead. |
-
-Later, run `deplono update` to update the CLI. It checks the release's checksum the same way.
+Works on Linux, macOS and Windows. Releases are on
+[github.com/deplono/cli](https://github.com/deplono/cli/releases). Run `deplono update` to update
+later.
 
 </Step>
 <Step>
@@ -37,8 +28,7 @@ deplono login
 The CLI prints a code and a URL and opens the URL when there is a browser. Sign in to the dashboard
 by any method and approve the code. `login` also:
 
-- adds deplono's SSH host CA to `~/.ssh/known_hosts` (one `@cert-authority` line), so SSH never
-  shows a host key warning;
+- sets up SSH so you never get a host key warning;
 - offers to register one of your `~/.ssh/*.pub` keys, or to create one with `ssh-keygen`, if you
   have no key registered yet.
 

@@ -11,8 +11,8 @@ deplono vm create --template claude-code --name web --port 3000 --port 8080:publ
 ```
 
 Each exposed port gets an HTTPS URL of the form `https://<port>-<vm>--<org>.<preview domain>`.
-The VM's page in the dashboard and the API (`VM.ports[].url`) show the exact URL. TLS is terminated at
-deplono's edge, so your server inside the VM listens on plain HTTP on that port.
+The VM's page in the dashboard and the API (`VM.ports[].url`) show the exact URL. Your server inside the
+VM listens on plain HTTP; deplono provides the HTTPS.
 
 | Kind | Flag | Who can open it |
 | --- | --- | --- |
@@ -31,5 +31,4 @@ VM's private ports for 24 hours. Send it as a bearer token:
 curl -H "Authorization: Bearer $PREVIEW_TOKEN" https://3000-web--acme.<preview domain>/
 ```
 
-The edge never accepts your full API token, and it strips the preview token before the request
-reaches your VM. See the [API page](/api#preview-and-terminal-tokens).
+Your full API token is never accepted for preview ports. See the [API page](/api#preview-and-terminal-tokens).
