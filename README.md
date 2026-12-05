@@ -1,47 +1,35 @@
-# deplono-docs
+# deplono docs
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+Customer documentation for [deplono](https://deplono.com), built with
+[Fumadocs](https://fumadocs.dev) on Next.js and published as a static site on GitHub Pages.
 
-It is a Next.js app with [Static Export](https://nextjs.org/docs/app/guides/static-exports) configured.
-
-Run development server:
-
-```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+```sh
+npm install
+npm run dev            # http://localhost:3000
+npm run build          # static export in out/
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+## Writing
 
-## Explore
+Pages are MDX under `content/docs/`; each folder's `meta.json` sets the sidebar order. Keep pages
+short and take every fact (flags, limits, endpoints) from the deplono code, not from memory.
 
-In the project, you can see:
+`content/docs/cli/*.mdx` (except `index.mdx`) is generated from the CLI's own help:
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+```sh
+DEPLONO_BIN=$(command -v deplono) node scripts/gen-cli-reference.mjs
+```
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+Run it against the release the docs describe, and commit the result.
 
-### Fumadocs MDX
+## Deploying
 
-Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
+`.github/workflows/pages.yml` builds on every push to `main` and deploys `out/` to GitHub Pages
+(Settings → Pages → Source: **GitHub Actions**). Pull requests only build.
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+The site is served at `https://deplono.github.io/docs/`. The workflow passes the base path that
+`actions/configure-pages` reports, so moving to a custom domain needs no code change:
 
-## Learn More
-
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+1. DNS: `docs.deplono.com  CNAME  deplono.github.io`
+2. Settings → Pages → Custom domain: `docs.deplono.com`, then enforce HTTPS.
+3. Re-run the workflow; the base path becomes empty.

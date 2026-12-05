@@ -1,0 +1,27 @@
+---
+title: Sleep and wake
+description: Idle VMs sleep to disk and cost only storage until the next request.
+---
+
+Every VM has a sleep policy:
+
+| Policy | CLI | Behaviour |
+| --- | --- | --- |
+| Auto sleep (default) | `--sleep auto --idle-seconds N` | After `N` seconds with no exec, SSH or port traffic, the VM's memory and disk are saved and it stops running. Default 300 s, allowed 60–86400. |
+| Always on | `--sleep always-on` | Never sleeps. Your plan caps how many always-on VMs you can have. |
+
+## What wakes a sleeping VM
+
+- an SSH connection (`deplono ssh`, plain `ssh`, scp, rsync);
+- the browser terminal;
+- an HTTPS request to one of its [preview ports](/concepts/ports). The request is held while the VM
+  wakes, then served.
+- `deplono vm start` (API `StartVM`, MCP `start_vm`).
+
+<Callout type="warn">
+`exec`, `cp` and the file APIs don't wake a sleeping VM. They fail until the VM is running, so run
+`deplono vm start <vm>` first. The MCP `start_vm` tool waits until the VM is running.
+</Callout>
+
+A woken VM resumes where it left off, with the same processes and memory. Stop is different: it
+keeps only the disk, and processes start fresh on the next start.

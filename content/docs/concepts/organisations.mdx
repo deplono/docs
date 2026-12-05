@@ -1,0 +1,26 @@
+---
+title: Organisations
+description: Members, roles and switching between organisations.
+---
+
+Everything (VMs, snapshots, templates, environments, SSH keys, billing) belongs to an
+organisation. You can belong to several.
+
+```sh
+deplono org list                    # * marks the one commands act on
+deplono org use acme                # change the default
+deplono vm list --org personal      # one command only
+deplono org invite octocat --role developer
+deplono org invite ana@example.com --role viewer
+```
+
+| Role | Can |
+| --- | --- |
+| `viewer` | See VMs, templates, keys, environments' names and usage. |
+| `developer` | Also create, use and delete VMs, snapshots and templates; add SSH keys; create personal environments and link environments. |
+| `admin` | Also invite and manage members, manage shared environments and the GitHub connection. |
+| `owner` | Also change plan, billing and spend cap; rename, transfer or delete the organisation. |
+
+An invite to a GitHub username is accepted by signing in with that GitHub account, and an invite to
+an email address by signing in with that address. API tokens are bound to one organisation. Managing members and organisation settings, and revealing
+environment values, need a signed-in session, not an API token.

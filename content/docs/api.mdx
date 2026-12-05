@@ -1,0 +1,86 @@
+---
+title: API
+description: The ConnectRPC API behind the CLI, MCP server and dashboard.
+---
+
+The CLI, the MCP server and the dashboard all use one public API, served with
+[Connect](https://connectrpc.com). Every method is an HTTP `POST` with a JSON (or protobuf) body, so
+`curl` works for everything except streaming calls.
+
+| | |
+| --- | --- |
+| Base URL | `https://api.deplono.com` |
+| Method URL | `https://api.deplono.com/platform.v1.<Service>/<Method>` |
+| Auth | `Authorization: Bearer <token>`: an [API token](/guides/automation#create-an-api-token) or your CLI session token |
+| Organisation | API tokens act on their own organisation. With a login session, send `Deplono-Org: <org id>` to pick one. |
+| Errors | Connect errors: HTTP status plus `{"code": "not_found", "message": "…"}` |
+
+## Examples
+
+```sh
+API=https://api.deplono.com
+AUTH="Authorization: Bearer $DEPLONO_TOKEN"
+
+# list templates
+curl -fsS "$API/platform.v1.TemplateService/ListTemplates" \
+  -H "$AUTH" -H 'Content-Type: application/json' -d '{}'
+
+# create a VM (returns at once in state CREATING; poll GetVM until RUNNING)
+curl -fsS "$API/platform.v1.VMService/CreateVM" \
+  -H "$AUTH" -H 'Content-Type: application/json' \
+  -d '{"name":"sandbox","template_id":"claude-code","ports":[{"port":3000,"public":true}],
+       "idempotency_key":"9b1c…"}'
+
+# get it
+curl -fsS "$API/platform.v1.VMService/GetVM" \
+  -H "$AUTH" -H 'Content-Type: application/json' -d '{"id":"<vm id>"}'
+
+# delete it, and its snapshots
+curl -fsS "$API/platform.v1.VMService/DeleteVM" \
+  -H "$AUTH" -H 'Content-Type: application/json' -d '{"id":"<vm id>","keep_snapshots":false}'
+```
+
+The API takes ids (UUIDs), not names. The CLI and the MCP server resolve names for you. Most
+mutating calls accept an `idempotency_key`. A retry with the same key returns the first result
+instead of doing the work twice.
+
+## Services
+
+| Service | Methods |
+| --- | --- |
+| `VMService` | `CreateVM`, `GetVM`, `ListVMs`, `UpdateVM`, `StartVM`, `StopVM`, `SnapshotVM`, `DeleteVM`, `ListSnapshots`, `GetSnapshot`, `UpdateSnapshot`, `DeleteSnapshot`, `Exec`, `ReadFile`, `WriteFile`, `CreateVMAccessToken` |
+| `TemplateService` | `ListTemplates`, `GetTemplate`, `CreateTemplate`, `DeleteTemplate` |
+| `SSHKeyService` | `AddSSHKey`, `ListSSHKeys`, `DeleteSSHKey` |
+| `EnvironmentService` | `ListEnvironments`, `GetEnvironment`, `CreateEnvironment`, `UpdateEnvironment`, `DeleteEnvironment`, `RevealEnvironment`, `SetVMEnvironments`, `CaptureFileFromVM` |
+| `OrgService` | `ListMyOrgs`, `GetOrg`, `ListMembers`, `CreateInvite`, `ListInvites`, … |
+| `AccountService` | `GetMe`, `ListSessions`, `RevokeSession`, … |
+| `BillingService` | `GetUsage`, `GetUsageHistory`, `ListPlans`, … |
+
+### Useful fields
+
+- **`CreateVM`**: `template_id` or `snapshot_id`; `ram_mb`, `vcpus`, `disk_gb` (0 = template
+  default, capped by plan); `sleep` (`{"mode":"AUTO_SLEEP","idle_seconds":300}` or `ALWAYS_ON`);
+  `env` (map, stored encrypted); `environment_ids` (in order); `ports`; `ttl_seconds` (0 =
+  persistent).
+- **`VM`**: `state` (`CREATING`, `STARTING`, `RUNNING`, `SLEEPING`, `STOPPED`, `FAILED`),
+  `status_detail`, `failure_reason`, `ports[].url`, `ssh_target`, `ssh_host`. VM messages never
+  carry env values, only `env_names`.
+- **`UpdateVM`**: change size, sleep policy, ports (`replace_ports`) and env (`set_env`,
+  `unset_env`). Disk can only grow, and a resize restarts the VM.
+
+## Run a command
+
+`Exec` is a bidirectional stream. The first message is `ExecStart` (`vm_id`, `argv`, `cwd`, `env`,
+`pty`, `timeout_seconds`), followed by stdin, resize or signal messages. The server streams `stdout`,
+`stderr` and finally `exit_code`. `ReadFile` and `WriteFile` stream file chunks. These need a Connect
+client. From scripts, `deplono exec` and `deplono cp` (with `--json`) wrap them for you.
+
+The VM must be `RUNNING`. Exec doesn't wake a sleeping VM, so call `StartVM` first.
+
+## Preview and terminal tokens
+
+`CreateVMAccessToken {"vm_id": "…", "use": "PREVIEW"}` returns a `vmt_…` token. It opens that VM's
+private [preview ports](/concepts/ports) for 24 hours, sent as `Authorization: Bearer vmt_…`. It
+can't call any API method. `use: "TERMINAL"` is what the dashboard uses for the browser terminal.
+Each call mints a new token. Deleting the VM, or removing the user from the organisation, kills its
+tokens.

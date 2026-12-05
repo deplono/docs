@@ -1,0 +1,42 @@
+---
+title: VMs
+description: What a deplono VM is, its states and its size.
+---
+
+A VM is a Firecracker microVM with its own kernel, disk and network. You get root inside it. VMs are
+persistent by default: the disk survives stop, sleep and start until you delete the VM.
+
+## States
+
+| State | Meaning | Billed |
+| --- | --- | --- |
+| `creating` | Being placed and booted. `status_detail` says why it's waiting, e.g. for capacity. | — |
+| `starting` | Started again after `stopped` or `sleeping`, not yet reported running. | — |
+| `running` | Up. Exec, SSH, terminal and ports work. | RAM, CPU time, disk |
+| `sleeping` | Memory and disk saved; wakes on SSH, terminal or preview traffic. See [Sleep](/concepts/sleep). | Disk and saved memory |
+| `stopped` | Shut down; disk kept, memory and processes gone. | Disk |
+| `failed` | Could not start; `failure_reason` says why. | — |
+
+```sh
+deplono vm get sandbox      # state, size, sleep policy, linked environments
+deplono vm stop sandbox     # running -> stopped
+deplono vm start sandbox    # stopped or sleeping -> running
+deplono vm rm sandbox       # gone for good (snapshots are kept unless you say otherwise)
+```
+
+## Size
+
+`--vcpus`, `--ram` (MB) and `--disk` (GB) default to the template's values. Your plan sets the
+maximum, and the API refuses anything above it. Ask for less than the template's disk and the API
+refuses that too.
+
+## Lifetime
+
+- **Persistent** (default): the VM stays until you delete it.
+- **TTL**: `--ttl 2h` (API: `ttl_seconds`) deletes the VM automatically after that long.
+
+## Names
+
+Names are unique in your organisation, and commands accept a VM's name or its id. The VM's name plus
+your organisation's slug must fit in one DNS label, because they form the preview hostname. The API
+tells you when a name is too long.

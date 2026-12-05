@@ -1,0 +1,45 @@
+---
+title: Templates
+description: The curated images VMs start from, and building your own.
+---
+
+A template is the image a VM boots from, plus its default size. Every template is booted once and
+snapshotted while warm, so a new VM resumes from that snapshot instead of booting.
+
+```sh
+deplono templates list
+```
+
+## Curated templates
+
+| Template | What's in it |
+| --- | --- |
+| `base` (alias `ubuntu`) | Ubuntu 24.04 with OpenSSH server, curl, git, sudo, procps, iproute2. |
+| `claude-code` | The dev layer plus Claude Code (pinned). |
+| `codex` | The dev layer plus the OpenAI Codex CLI (pinned). |
+| `opencode` | The dev layer plus opencode (pinned). |
+| `gemini-cli` | The dev layer plus Gemini CLI (pinned). |
+| `docker` | The dev layer plus Docker Engine with buildx and compose; `dockerd` starts at boot. |
+| `browser` | The dev layer plus Playwright for Node.js and Python and a pinned headless Chromium, with fonts for Latin, CJK, Thai and emoji. |
+
+The **dev layer** under every template except `base` adds Node.js LTS with pnpm, Python with uv, git,
+the GitHub CLI (`gh`), build-essential and mise. Tool versions are pinned and nothing updates
+itself. A template update brings new versions.
+
+The coding agents still need your credentials. Put them in an [environment](/concepts/environments),
+e.g. `ANTHROPIC_API_KEY` or `~/.codex/auth.json`, and link it when you create the VM.
+
+## Your own templates
+
+Build a template from any public OCI image:
+
+```sh
+deplono templates create my-python --image docker.io/library/python:3.13 --wait
+deplono vm create --template my-python
+```
+
+- The image must be public, on a registry reachable from the internet, and have a `linux/amd64`
+  variant.
+- Your plan limits its size (layers, compressed bytes).
+- deplono adds its own init to the image. Exec, file copy and the browser terminal work in any
+  image. `deplono ssh` needs an SSH server in the image (the curated templates have one).

@@ -1,0 +1,102 @@
+---
+title: MCP server
+description: Give Claude Code, Codex or any MCP client typed tools to create and use VMs.
+---
+
+deplono's MCP server exposes VM operations as [Model Context Protocol](https://modelcontextprotocol.io)
+tools. It talks to the public API with your own token and keeps no state of its own.
+
+<Callout type="warn" title="Availability">
+The MCP server binary isn't in the public CLI releases yet. Until it is, give your agent the
+[CLI](/guides/local-agent#1-the-cli-from-the-agents-shell) instead. It covers the same operations.
+The examples below call the binary `deplono-mcp`.
+</Callout>
+
+## Run it
+
+| Transport | Command | Authentication |
+| --- | --- | --- |
+| stdio (one local client) | `deplono-mcp --stdio` | `DEPLONO_TOKEN`, checked at startup |
+| Streamable HTTP | `deplono-mcp --listen 127.0.0.1:8808` | Every request carries `Authorization: Bearer <token>`; missing or revoked tokens get `401` |
+
+| Flag | Description |
+| --- | --- |
+| `--stdio` | Serve one client on stdin/stdout. Logs go to stderr. |
+| `--listen <addr>` | Serve Streamable HTTP on this address. |
+| `--api-url <url>` | API base URL. Defaults to `$DEPLONO_API_URL`; one of them is required (`https://api.deplono.com`). |
+| `--tls-cert`, `--tls-key` | Serve HTTPS with this certificate and key. |
+
+Use an [API token](/guides/automation#create-an-api-token) for `DEPLONO_TOKEN`. It's bound to one
+organisation, so the agent can only touch that organisation's VMs.
+
+### Claude Code
+
+```sh
+claude mcp add deplono \
+  --env DEPLONO_API_URL=https://api.deplono.com \
+  --env DEPLONO_TOKEN=$DEPLONO_TOKEN \
+  -- deplono-mcp --stdio
+```
+
+### Codex
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.deplono]
+command = "deplono-mcp"
+args = ["--stdio"]
+env = { DEPLONO_API_URL = "https://api.deplono.com", DEPLONO_TOKEN = "…" }
+```
+
+### Any other client
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "deplono": {
+      "command": "deplono-mcp",
+      "args": ["--stdio"],
+      "env": { "DEPLONO_API_URL": "https://api.deplono.com", "DEPLONO_TOKEN": "…" }
+    }
+  }
+}
+```
+
+## Tools
+
+VMs are referred to by name or id everywhere.
+
+| Tool | What it does | Main inputs |
+| --- | --- | --- |
+| `list_templates` | Templates a VM can be created from | — |
+| `create_vm` | Create from a template or snapshot and wait until running | `template` or `snapshot_id`, `name`, `ram_mb`, `vcpus`, `disk_gb`, `env`, `environments`, `ttl_seconds`, `sleep_after_idle_seconds`, `wait_seconds` (≤ 300) |
+| `list_vms` | Your VMs, paged | `limit` (≤ 100), `page_token` |
+| `get_vm` | State, size, ports and why it isn't running | `vm` |
+| `start_vm` | Start a stopped or sleeping VM and wait | `vm`, `wait_seconds` |
+| `exec_command` | Run a command; returns exit code, stdout, stderr | `vm`, `command` (via `/bin/sh -c`) or `argv`, `cwd`, `env`, `stdin` (≤ 1 MiB), `timeout_seconds` (default 60, ≤ 600), `max_output_bytes` (default 64 KiB, ≤ 1 MiB per stream) |
+| `read_file` | Read a file (base64 when not text) | `vm`, `path`, `max_bytes` (default 64 KiB, ≤ 1 MiB) |
+| `write_file` | Write or replace a file; the directory must exist | `vm`, `path`, `content` (≤ 1 MiB), `encoding`, `mode` |
+| `snapshot_vm` | Snapshot memory and disk | `vm`, `name` |
+| `fork_vm` | Snapshot and create a copy in one call | `vm`, `name`, `wait_seconds` |
+| `stop_vm` | Stop; disk kept, processes lost | `vm`, `confirm: true` |
+| `delete_vm` | Delete the VM and its disk for good | `vm`, `confirm: true`, `keep_snapshots` |
+| `list_snapshots` / `get_snapshot` | Snapshots with size and monthly cost | — / snapshot name or id |
+| `rename_snapshot` | Rename a snapshot | snapshot, new name |
+| `delete_snapshot` | Delete a snapshot for good | snapshot, `confirm: true` |
+| `list_environments` | Saved environments: variable names and file paths, never values | — |
+| `link_environments` | Replace a VM's linked environments, in order | `vm`, `environments`, `confirm` (to unlink all) |
+| `get_usage` | This month's spend, projection and spend cap | — |
+
+## Behaviour worth knowing
+
+- **Destructive tools do nothing without `confirm: true`.** This applies to `stop_vm`, `delete_vm`,
+  `delete_snapshot`, and `link_environments` with an empty list. Without it, the error explains
+  what would happen.
+- **`delete_vm` keeps snapshots** unless `keep_snapshots: false`. Kept snapshots are billed until
+  deleted.
+- **Output is bounded.** `exec_command` and `read_file` cap what they return and say when they
+  truncated. A non-zero exit code is a normal result, not an error. For long output, redirect to a
+  file and page through it with `read_file`.
+- **No secret ever comes back.** `env` values passed to `create_vm` are stored encrypted and never
+  echoed. There is no tool to reveal environment values.
+- `exec_command`, `read_file` and `write_file` need a running VM. Call `start_vm` first if it's
+  sleeping or stopped.

@@ -1,0 +1,31 @@
+---
+title: Limits
+description: Fixed limits, and the ones your plan sets.
+---
+
+## Set by your plan
+
+vCPUs, RAM and disk per VM, the number of always-on VMs, and the size of images you can build
+templates from. Requests above them are refused (CLI exit code `12`). The billing page in the
+dashboard shows your plan.
+
+## Fixed
+
+| What | Limit |
+| --- | --- |
+| Auto-sleep idle time | 60–86400 s (default 300 s) |
+| Variables per VM | 100; names `[A-Za-z_][A-Za-z0-9_]*`; values ≤ 32 KiB |
+| Environment file | ≤ 64 KiB, mode ≤ `0644`, under `~` |
+| Ports | 1–65535, each once per VM |
+| VM name + organisation slug | Must fit one DNS label together with the port (the API says when it doesn't) |
+| Snapshot name | 1–100 characters |
+| `deplono exec` / `deplono cp` | Default timeout 1 h (`--timeout`) |
+| MCP `exec_command` | Timeout ≤ 600 s (default 60), output ≤ 1 MiB per stream (default 64 KiB) |
+| MCP `read_file` / `write_file` | ≤ 1 MiB per call |
+| API token | Name 1–100 characters; expiry ≤ 1 year |
+| Template images | Public, `linux/amd64`, on a registry reachable from the internet |
+
+## Network
+
+VMs have outbound internet access. Outbound SMTP is always blocked. Inbound traffic reaches a VM
+only through SSH (via the jump host) and its exposed [preview ports](/concepts/ports).

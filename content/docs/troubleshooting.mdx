@@ -1,0 +1,65 @@
+---
+title: Troubleshooting and FAQ
+description: Common errors and how to fix them.
+---
+
+### `exec` fails on a VM that exists
+
+The VM is probably sleeping or stopped. Exec and file copy don't wake a VM:
+
+```sh
+deplono vm get sandbox
+deplono vm start sandbox
+```
+
+### `Permission denied (publickey)` / "no registered key"
+
+None of the keys your SSH client offers is registered with the organisation.
+
+```sh
+deplono keys list
+deplono keys add ~/.ssh/id_ed25519.pub
+```
+
+If ssh uses a key from elsewhere (a hardware key, a different agent), pass `--skip-key-check`.
+
+### A host key warning for `*.deplono`
+
+Run `deplono login` again. It adds the `@cert-authority` line for deplono's host CA to
+`~/.ssh/known_hosts` if it's missing.
+
+### Exit code 10: not logged in or not allowed
+
+Your token expired or was revoked, or your role doesn't allow the action (the message names the role
+it needs). `deplono whoami` shows who you are and your role. Some actions need a signed-in session,
+not an API token.
+
+### Exit code 12: quota or spend cap
+
+You hit a plan limit (size, always-on VMs) or the spend cap. Use a smaller size, raise the cap on the
+billing page, or change plan.
+
+### Exit code 13: precondition failed
+
+The VM is in the wrong state for the request (e.g. snapshotting a stopped VM), the template is still
+building, or the name is taken.
+
+### My VM is slow to answer the first request
+
+It was asleep. The first request wakes it. Use `--sleep always-on` for VMs that must answer at
+once.
+
+### Does deleting a VM delete its snapshots?
+
+No, not unless you pass `--keep-snapshots=false`. Kept snapshots are billed until you
+`deplono snapshot rm` them.
+
+### Can I use my own Docker image?
+
+Yes. Build a template with `deplono templates create <name> --image <public image> --wait`. See
+[Templates](/concepts/templates#your-own-templates).
+
+### Which commands work in CI?
+
+All of them. Set `DEPLONO_TOKEN`, add `--json`, and branch on [exit codes](/cli#exit-codes). See
+[CI and scripts](/guides/automation).

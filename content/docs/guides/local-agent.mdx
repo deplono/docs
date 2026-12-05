@@ -1,0 +1,98 @@
+---
+title: Connect your local agent
+description: How a coding agent on your machine creates VMs and talks to the programs and agents running inside them.
+---
+
+Your agent runs on your machine (Claude Code, Codex, Cursor or a script of your own). deplono gives
+it disposable or long-lived Linux machines to work in. There are three ways for it to reach them.
+They all use the same API and the same login.
+
+| | Best for | Needs |
+| --- | --- | --- |
+| **CLI through the agent's shell** | Any agent that can run commands. Nothing to configure. | `deplono` installed and logged in |
+| **MCP tools** | Agents that prefer typed tools with bounded output | The MCP server (see [MCP](/mcp)) |
+| **SSH** | Port forwarding, rsync, long interactive sessions | A registered SSH key |
+
+## 1. The CLI from the agent's shell
+
+Every command is non-interactive when given its arguments, and `--json` makes the output
+machine-readable. Tell your agent something like *"Use `deplono` to run code in a VM"*. The commands
+it needs:
+
+```sh
+deplono vm create --template claude-code --name work --json     # waits until running
+deplono exec work -- sh -c 'cd /root && git clone https://github.com/you/repo && cd repo && make test'
+deplono cp ./patch.diff work:/root/repo/patch.diff
+deplono cp work:/root/repo/out/report.json ./report.json
+deplono vm rm work --keep-snapshots=false
+```
+
+- `deplono exec` streams output as it comes and **exits with the remote command's exit code**. If
+  deplono itself fails, it exits `125` instead (see [exit codes](/cli#exit-codes)).
+- Put deplono's own flags **before** the VM name. Everything after it is the command.
+- `-i` forwards stdin, `-t` allocates a terminal, `-w` sets the working directory, and `-e KEY=VALUE`
+  sets a variable for this command only.
+- `--json` turns the output into one JSON object per line:
+  `{"type":"stdout","data":"<base64>"}`, then a final `{"type":"exit","exit_code":0}`.
+- A sleeping VM must be started first: `deplono vm start work`.
+
+## 2. MCP tools
+
+The MCP server exposes the same operations as typed tools: `create_vm`, `exec_command`,
+`read_file`, `write_file`, `fork_vm` and more. Output is capped and timeouts are enforced, so a
+runaway command can't flood the agent's context. See [MCP server](/mcp) for setup and the full tool
+list.
+
+## 3. Talking to an agent or service inside the VM
+
+A VM is an ordinary Linux machine. Whatever runs inside it, your local agent reaches it in one of
+these ways:
+
+**Run it as a command and read its output.** For example, hand a task to the coding agent in a
+`claude-code` VM and collect the result:
+
+```sh
+deplono env create claude --var ANTHROPIC_API_KEY
+deplono vm create --template claude-code --name worker --environment claude
+deplono exec -w /root/repo worker -- claude -p "fix the failing test in pkg/foo and explain the change"
+```
+
+The same pattern works with `codex exec` in a `codex` VM, or with any CLI. Use `--timeout` (default
+1 h) for long runs.
+
+**Start it in the background and talk to it over HTTP.** Processes that a command leaves running in
+the background keep running after the command exits, until the VM stops. They're killed only if the
+command itself is stopped by its timeout or cancelled.
+
+```sh
+deplono exec worker -- sh -c 'nohup my-agent-server --port 8080 >/root/agent.log 2>&1 &'
+```
+
+Then reach port 8080:
+
+- through a [preview port](/concepts/ports): `https://8080-worker--<org>.<preview domain>`
+  (expose it with `--port 8080` when creating the VM; private ports need a preview token);
+- or through an SSH tunnel to your machine, with nothing exposed:
+
+  ```sh
+  deplono ssh worker -- -N -L 8080:localhost:8080
+  curl http://localhost:8080/
+  ```
+
+**Exchange files.** `deplono cp` (or MCP `read_file` / `write_file`) moves inputs and results, e.g.
+a task file in and a JSON report out.
+
+## Fan out
+
+Prepare one VM (clone the repo, install dependencies), then fork it once per attempt. Each fork
+starts with the same files and running processes.
+
+```sh
+deplono vm fork worker --name try-1
+deplono vm fork worker --name try-2
+```
+
+## Keep credentials out of the prompt
+
+Put API keys and credential files in [environments](/concepts/environments) and link them when you
+create the VM. The agent never sees their values: VM and environment listings show names only.

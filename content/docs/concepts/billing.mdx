@@ -1,0 +1,25 @@
+---
+title: Billing
+description: Per-second usage, what a sleeping VM costs, and spend caps.
+---
+
+Current prices are on [deplono.com](https://deplono.com/#pricing) and on the billing page of the
+dashboard. Both read them from the API, so this page explains only how billing works.
+
+| Resource | Running VM | Sleeping VM | Stopped VM |
+| --- | --- | --- | --- |
+| RAM (GB-hours) | ✓ | — | — |
+| CPU time (CPU-hours actually used) | ✓ | — | — |
+| Disk (GB-months) | ✓ | ✓ | ✓ |
+| Saved memory (GiB-months) | — | ✓ | — |
+| Egress beyond your plan's allowance (GB) | ✓ | — | — |
+| Snapshots (storage) | until deleted, whether or not their VM exists | | |
+
+- Usage is metered per second and rounded down in your favour.
+- CPU is billed only for the time it's used, so an idle VM pays no CPU.
+- A plan may include an amount of usage each month. Usage up to that amount costs nothing extra.
+- Owners can set a **spend cap** on the billing page. At 80 % you're warned once. At 100 %
+  always-on VMs are stopped, and new VMs and wakes are refused until the cap is raised or the month
+  ends. No VM or disk is deleted. The CLI exits with code `12` when a request is refused for quota
+  or the cap.
+- See this month's spend and projection on the billing page, or with the MCP `get_usage` tool.

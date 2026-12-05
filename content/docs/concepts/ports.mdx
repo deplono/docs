@@ -1,0 +1,35 @@
+---
+title: Preview ports
+description: Reach web servers running in a VM over HTTPS.
+---
+
+Expose a port when you create a VM. You can also add or remove ports later on the VM's page in the
+dashboard, or with the API's `UpdateVM`.
+
+```sh
+deplono vm create --template claude-code --name web --port 3000 --port 8080:public
+```
+
+Each exposed port gets an HTTPS URL of the form `https://<port>-<vm>--<org>.<preview domain>`.
+The VM's page in the dashboard and the API (`VM.ports[].url`) show the exact URL. TLS is terminated at
+deplono's edge, so your server inside the VM listens on plain HTTP on that port.
+
+| Kind | Flag | Who can open it |
+| --- | --- | --- |
+| Private (default) | `--port 3000` | Only someone holding a preview token for this VM. Open it from the VM's page in the dashboard. |
+| Public | `--port 3000:public` | Anyone with the URL. |
+
+A request to a sleeping VM's port wakes it. Traffic to a port counts as activity, so the VM doesn't
+sleep while it's being used.
+
+### Private ports from scripts
+
+Mint a preview token with the API (`CreateVMAccessToken` with `use: PREVIEW`). It's valid for that
+VM's private ports for 24 hours. Send it as a bearer token:
+
+```sh
+curl -H "Authorization: Bearer $PREVIEW_TOKEN" https://3000-web--acme.<preview domain>/
+```
+
+The edge never accepts your full API token, and it strips the preview token before the request
+reaches your VM. See the [API page](/api#preview-and-terminal-tokens).

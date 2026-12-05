@@ -1,0 +1,28 @@
+---
+title: Snapshots and forks
+description: Save a running VM's memory and disk, and create copies from it.
+---
+
+A snapshot is a persistent copy of a running VM's memory and disk. A VM created from it comes up with
+the same files and the same running processes, at the moment the snapshot was taken.
+
+```sh
+deplono vm snapshot sandbox --name before-upgrade          # take one
+deplono vm create --from-snapshot before-upgrade --name copy
+deplono vm fork sandbox --name experiment                   # snapshot + create in one step
+deplono snapshot list                                       # with each one's monthly cost
+deplono snapshot rm before-upgrade
+```
+
+- The source VM is untouched.
+- A snapshot outlives its VM. Deleting a VM keeps its snapshots unless you pass
+  `--keep-snapshots=false` (API `keep_snapshots: false`, MCP `delete_vm` with `keep_snapshots: false`).
+- A snapshot is billed as snapshot storage until you delete it. `fork` keeps the snapshot it takes,
+  too.
+- Names are labels and need not be unique; ids are. Commands accept either and refuse an ambiguous
+  name.
+- A fork created without `--environment` links the same [environments](/concepts/environments) as
+  the snapshot.
+
+Typical uses: fan out several agent attempts from one prepared state, checkpoint before a risky
+change, or keep a warm "golden" machine to clone from.

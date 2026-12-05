@@ -1,0 +1,59 @@
+---
+title: CI and scripts
+description: Non-interactive login, JSON output and exit codes.
+---
+
+## Log in without a browser
+
+`deplono login --with-token` reads a token from stdin, or you can set `DEPLONO_TOKEN` and skip login
+entirely:
+
+```sh
+echo "$DEPLONO_TOKEN" | deplono login --with-token --no-ssh-key
+# or simply:
+export DEPLONO_TOKEN=...
+deplono vm list
+```
+
+### Create an API token
+
+API tokens are for automation. Each one is bound to one organisation. Create one with your login
+session (after `deplono login`, the session token is in `~/.config/deplono/token`):
+
+```sh
+curl -fsS https://api.deplono.com/auth/tokens \
+  -H "Authorization: Bearer $(cat ~/.config/deplono/token)" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"ci","expires_in_seconds":2592000}'
+# {"id":"…","token":"…"}   the token is shown only once
+```
+
+`expires_in_seconds` is optional and can be at most one year. Give CI tokens an expiry. Some
+actions need a signed-in session and refuse API tokens: managing members and organisation settings,
+and revealing environment values.
+
+## Configuration
+
+| Setting | Order of precedence |
+| --- | --- |
+| API URL | `--api-url`, `$DEPLONO_API_URL`, the URL saved by `login`, `https://api.deplono.com` |
+| Token | `$DEPLONO_TOKEN`, the saved token |
+| SSH jump host | `$DEPLONO_SSH_HOST`, `login --ssh-host`, the API's |
+| Organisation | `--org`, `deplono org use` |
+
+The CLI keeps its files in `$XDG_CONFIG_HOME/deplono` (default `~/.config/deplono`): `token` and
+`config.json`, mode `0600`. It sends a token only over HTTPS or to loopback.
+
+## JSON and exit codes
+
+Every command accepts `--json`. On success it prints one JSON document to stdout, and lists are
+objects with one array key (never `null`). Failures print
+`{"error": {"kind", "message", "hint", "exit"}}` to stderr and nothing to stdout. See
+[exit codes](/cli#exit-codes) to branch on the kind of failure.
+
+```sh
+id=$(deplono vm create --template base --ttl 1h --json | jq -r .id)
+deplono exec "$id" -- ./run-tests.sh || echo "tests failed with $?"
+```
+
+`--ttl` deletes the VM even if your script dies before cleaning up.

@@ -1,0 +1,29 @@
+---
+title: Security model
+description: What isolates your VMs and who can reach them.
+---
+
+**Isolation.** Every VM is a Firecracker microVM with its own kernel, so other customers' workloads
+never share it. You're root inside your VM.
+
+**SSH.** `deplono ssh` is end to end: your SSH client authenticates directly to the VM's sshd with
+your key, and the jump host only relays bytes. The VM proves its identity with a host certificate
+signed by deplono's SSH CA, which `deplono login` adds to `known_hosts`. Password login is off. Any
+SSH key registered in an organisation can open a root shell in that organisation's VMs, so remove
+keys you no longer use (`deplono keys rm`).
+
+**Preview ports.** Private ports need a preview token minted for that VM. The edge never accepts a
+full API token, never puts tokens in URLs, and strips its own authorization header and cookies before
+a request reaches your VM. Public ports are open to anyone with the URL.
+
+**Secrets.** VM variables and environment values are stored encrypted and never returned by the API,
+the CLI or the MCP server. The one exception is `deplono env reveal --yes`, which needs a signed-in
+session (not an API token) and is audited.
+
+**Tokens.** The CLI stores its token with mode `0600` and sends it only over HTTPS. API tokens are
+bound to one organisation. `deplono logout` revokes the CLI session on the server; `--all` also
+signs out every other web and CLI session.
+
+**Roles.** What each member can do is set by their [role](/concepts/organisations).
+
+**Outbound mail.** SMTP is blocked from every VM.

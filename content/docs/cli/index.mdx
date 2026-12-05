@@ -1,0 +1,69 @@
+---
+title: CLI overview
+description: Install, global flags, configuration, JSON output and exit codes.
+---
+
+```sh
+curl -fsSL https://deplono.com/install.sh | sh
+deplono login
+```
+
+Releases live at [github.com/deplono/cli](https://github.com/deplono/cli/releases) for Linux, macOS
+and Windows (amd64 and arm64). `deplono update` installs the latest one after checking its checksum.
+
+| Command | Does |
+| --- | --- |
+| [`vm`](/cli/vm) | Create, list, start, stop, snapshot, fork, delete VMs; link environments |
+| [`exec`, `cp`](/cli/exec) | Run a command in a VM; copy a file in or out |
+| [`ssh`, `keys`](/cli/ssh) | Shell into a VM; manage registered SSH keys |
+| [`env`](/cli/env) | Saved variables and credential files |
+| [`snapshot`](/cli/snapshot) | List, rename, delete snapshots |
+| [`templates`](/cli/templates) | List templates; build one from an OCI image |
+| [`org`](/cli/org) | Switch organisations, members, invites |
+| [`login`, `logout`, `whoami`](/cli/account) | Sign in and out |
+| [`update`, `version`, `completion`](/cli/install) | Maintain the CLI |
+
+## Global flags
+
+| Flag | Value | Description |
+| --- | --- | --- |
+| `--api-url` | `string` | API base URL. Default: `$DEPLONO_API_URL`, the one saved by `login`, or `https://api.deplono.com`. |
+| `--json` | | Print machine-readable JSON (errors go to stderr as JSON too). |
+| `--org` | `string` | Organisation (slug) for this command only; `deplono org use` changes the default. |
+| `--request-timeout` | `duration` | Timeout for each API call. Default `30s`. |
+
+## Environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `DEPLONO_TOKEN` | Use this token instead of the saved one. |
+| `DEPLONO_API_URL` | API base URL. |
+| `DEPLONO_SSH_HOST` | SSH jump host as `host[:port]`. |
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | Other failure (including an internal error of the API) |
+| `2` | Usage: bad flags or arguments, or a request the API refused as invalid |
+| `10` | Not logged in, token revoked or expired, or not allowed |
+| `11` | A VM, template, key, snapshot or file does not exist |
+| `12` | Over the plan's quota or the spend cap |
+| `13` | Precondition failed: the VM is in the wrong state, the template is not ready, a name is taken |
+| `14` | The API is unreachable or did not answer in time (or the command was cancelled) |
+| `125` | `exec` only: deplono itself failed before or while running the command |
+
+`deplono exec` otherwise exits with the remote command's own exit code (0–255).
+
+## JSON output
+
+With `--json`, success prints one JSON document on stdout. Lists are objects with one array key,
+never `null`. Failures print this on stderr and nothing on stdout:
+
+```json
+{"error":{"kind":"not_found","message":"no VM named \"ghost\"","hint":"list your VMs with `deplono vm list`, or create one with `deplono vm create --template base`","exit":11}}
+```
+
+`exec --json` streams one object per line: `{"type":"stdout"|"stderr","data":"<base64>"}`, then
+`{"type":"exit","exit_code":N}`.

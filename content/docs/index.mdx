@@ -1,13 +1,34 @@
 ---
-title: Hello World
-description: Your first document
+title: Overview
+description: Instant, persistent microVMs for AI agents.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+deplono gives your agents their own Linux machines. Each VM is a Firecracker microVM created from a
+template in about a second. You can reach it by SSH, the exec API, a browser terminal and HTTPS
+preview URLs. An idle VM sleeps to disk and wakes on the next request. You can fork it, and it's
+billed per second.
 
-## What is Next?
+```sh
+curl -fsSL https://deplono.com/install.sh | sh
+deplono login
+deplono vm create --template claude-code --name sandbox
+deplono exec sandbox -- uname -a
+deplono ssh sandbox
+```
 
 <Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card title="Quickstart" href="/quickstart" description="Install the CLI and run your first VM in two minutes." />
+  <Card title="Connect your local agent" href="/guides/local-agent" description="Let Claude Code, Codex or any agent drive VMs through the CLI or MCP." />
+  <Card title="CLI reference" href="/cli" description="Every command and flag, generated from the CLI itself." />
+  <Card title="API" href="/api" description="The ConnectRPC API the CLI and dashboard use." />
 </Cards>
+
+## Ways in
+
+| You want to… | Use |
+| --- | --- |
+| Run a command and get its output and exit code | [`deplono exec`](/cli/exec), MCP [`exec_command`](/mcp#tools), API [`Exec`](/api#run-a-command) |
+| Work in a shell, use scp, rsync or an editor's remote mode | [`deplono ssh`](/guides/ssh) |
+| Open a shell from the browser | The terminal on the VM's page in the dashboard |
+| Reach a web server running in the VM | [Preview ports](/concepts/ports) |
+| Let a coding agent manage VMs as tools | The [MCP server](/mcp) |
